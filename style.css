@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>あなたへのおすすめ企業TOP20 — Career Compass</title>
+  <meta name="description" content="診断結果に基づく、あなたに最適な上場企業TOP20をご紹介します。">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ===== RESULTS PAGE ===== */
+
+    /* Summary Banner */
+    .results-summary {
+      background: linear-gradient(135deg, var(--color-main) 0%, var(--color-sub) 100%);
+      color: #fff;
+      padding: 28px 16px;
+    }
+
+    .results-summary__inner {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .results-summary__label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 8px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .results-summary__type {
+      font-size: clamp(18px, 4vw, 24px);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .results-summary__type .type-badge {
+      display: inline-block;
+      background: var(--color-gold);
+      color: #333;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .results-summary__desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 16px;
+    }
+
+    .weights-inline {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .weight-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .weight-pill__pct {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--color-bg-white);
+      border-bottom: 1.5px solid var(--color-border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 64px;
+      z-index: 90;
+    }
+
+    .filter-bar__inner {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar__count {
+      font-size: 13px;
+      color: var(--color-text-light);
+      flex-shrink: 0;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .filter-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1.5px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-text-light);
+      cursor: pointer;
+      transition: all var(--transition);
+      min-height: 32px;
+    }
+
+    .filter-chip.active,
+    .filter-chip:hover {
+      background: var(--color-main);
+      color: #fff;
+      border-color: var(--color-main);
+    }
+
+    /* Company List */
+    .results-list {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Company Card */
+    .company-card {
+      background: var(--color-bg-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all var(--transition);
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+    }
+
+    .company-card:hover {
+      border-color: var(--color-sub);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      color: inherit;
+    }
+
+    .company-card__top {
+      padding: 16px 16px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .company-card__rank {
+      font-family: 'Inter', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-border);
+      line-height: 1;
+      flex-shrink: 0;
+      width: 32px;
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    .company-card__rank--top3 {
+      color: var(--color-gold);
+    }
+
+    .company-card__info {
+      flex: 1;
+    }
+
+    .company-card__name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-main);
+      margin-bottom: 2px;
+    }
+
+    .company-card__meta {
+      font-size: 12px;
+      color: var(--color-text-mute);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .company-card__match {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .company-card__match-label {
+      font-size: 10px;
+      color: var(--color-text-mute);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .company-card__match-score {
+      font-family: 'Inter', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-main);
+      line-height: 1;
+    }
+
+    .company-card__match-score span {
+      font-size: 13px;
+    }
+
+    .company-card__badges {
+      padding: 10px 16px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .company-card__scores {
+      padding: 0 16px 16px;
+    }
+
+    .company-card__bottom {
+      border-top: 1px solid var(--color-border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--color-bg);
+    }
+
+    .company-card__bottom-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .company-card__stat {
+      font-size: 12px;
+      color: var(--color-text-mute);
+    }
+
+    .company-card__stat strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .company-card__arrow {
+      color: var(--color-sub);
+      font-size: 16px;
+    }
+
+    /* Finance note */
+    .finance-note {
+      font-size: 11px;
+      color: var(--color-warning);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 16px 10px;
+    }
+
+    /* Empty / re-diagnose */
+    .results-footer {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      text-align: center;
+    }
+
+    .results-footer__note {
+      font-size: 13px;
+      color: var(--color-text-mute);
+      margin-bottom: 16px;
+    }
+
+    /* Diagnosis type colors */
+    .type-income { color: var(--color-income); }
+    .type-stable { color: var(--color-stable); }
+    .type-retain { color: var(--color-retain); }
+
+    /* No results */
+    .no-results {
+      text-align: center;
+      padding: 48px 16px;
+    }
+
+    .no-results__icon { font-size: 48px; margin-bottom: 12px; }
+    .no-results__title { font-size: 18px; font-weight: 700; color: var(--color-main); margin-bottom: 8px; }
+    .no-results__text { font-size: 14px; color: var(--color-text-mute); }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo">
+        <div class="site-logo__icon">🧭</div>
+        <span class="en">Career Compass</span>
+      </a>
+      <a href="check.html" class="btn header-cta">
+        🔄 再診断
+      </a>
+    </div>
+  </header>
+
+  <!-- SUMMARY BANNER -->
+  <div class="results-summary" id="summaryBanner">
+    <div class="results-summary__inner">
+      <div class="results-summary__label">あなたのタイプ</div>
+      <div class="results-summary__type" id="typeName">
+        <span class="type-badge" id="typeBadge">定着重視型</span> に合う企業
+      </div>
+      <p class="results-summary__desc" id="typeDesc">ライフイベントを経ても働き続けられる環境を大切にするタイプです。</p>
+      <div class="weights-inline" id="weightPills">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <div class="filter-bar__inner">
+      <span class="filter-bar__count" id="filterCount">20社を表示</span>
+      <div class="filter-chips">
+        <button class="filter-chip active" onclick="filterBy('all', this)">すべて</button>
+        <button class="filter-chip" onclick="filterBy('gold', this)">🥇 ゴールド</button>
+        <button class="filter-chip" onclick="filterBy('silver', this)">🥈 シルバー以上</button>
+        <button class="filter-chip" onclick="filterBy('high_income', this)">💰 高収入</button>
+        <button class="filter-chip" onclick="filterBy('high_stable', this)">🛡️ 高安定</button>
+        <button class="filter-chip" onclick="filterBy('high_retain', this)">🌱 高定着</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPANY LIST -->
+  <div class="results-list" id="companyList">
+    <!-- Rendered by JS -->
+  </div>
+
+  <!-- FOOTER -->
+  <div class="results-footer">
+    <p class="results-footer__note">
+      表示スコアはEDINET（有価証券報告書）および厚生労働省公表データに基づきます。<br>
+      金融・保険業は業種特性上、安定スコアが低く出る場合があります。
+    </p>
+    <a href="check.html" class="btn btn--outline">🔄 診断をやり直す</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="site-footer__logo">🧭 Career Compass</div>
+    <div class="site-footer__links">
+      <a href="index.html">ホーム</a>
+      <a href="check.html">診断</a>
+    </div>
+    <p>データ出典：EDINET（金融庁）・女性の活躍推進企業データベース（厚生労働省）</p>
+    <p style="margin-top: 6px;">© 2026 Career Compass. All rights reserved.</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script>
+    // ===== RESULTS PAGE LOGIC =====
+
+    // Load weights from sessionStorage or use default
+    let weights = { income: 20, stable: 20, retain: 60 };
+    let allRanked = [];
+    let currentFilter = 'all';
+
+    const stored = sessionStorage.getItem('cc_weights');
+    if (stored) {
+      try { weights = JSON.parse(stored); } catch(e) {}
+    }
+
+    // Render summary
+    function renderSummary() {
+      const typeName = getUserTypeName(weights);
+      const typeDesc = getUserTypeDesc(weights);
+      document.getElementById('typeBadge').textContent = typeName;
+      document.getElementById('typeDesc').textContent = typeDesc;
+
+      const colorMap = {
+        '年収重視型': 'var(--color-income)',
+        '安定重視型': 'var(--color-stable)',
+        '定着重視型': 'var(--color-retain)'
+      };
+      document.getElementById('typeBadge').style.background = colorMap[typeName] || 'var(--color-gold)';
+      if (typeName === '安定重視型') document.getElementById('typeBadge').style.color = '#fff';
+
+      const pillsHtml = `
+        <div class="weight-pill">
+          <span>💰 年収</span>
+          <span class="weight-pill__pct en">${weights.income}%</span>
+        </div>
+        <div class="weight-pill">
+          <span>🛡️ 安定</span>
+          <span class="weight-pill__pct en">${weights.stable}%</span>
+        </div>
+        <div class="weight-pill">
+          <span>🌱 定着</span>
+          <span class="weight-pill__pct en">${weights.retain}%</span>
+        </div>
+      `;
+      document.getElementById('weightPills').innerHTML = pillsHtml;
+    }
+
+    // Build ranked list
+    function buildRankedList() {
+      allRanked = COMPANIES.map(c => ({
+        ...c,
+        matchScore: calcMatchScore(c, weights),
+        wlbBadge: calcWLBBadge(c)
+      }));
+
+      // Sort: matchScore desc, then retain desc
+      allRanked.sort((a, b) => {
+        if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+        return b.scores.retain - a.scores.retain;
+      });
+    }
+
+    // Filter companies
+    function getFiltered(filter) {
+      switch (filter) {
+        case 'gold':   return allRanked.filter(c => c.wlbBadge === 'gold');
+        case 'silver': return allRanked.filter(c => c.wlbBadge === 'gold' || c.wlbBadge === 'silver');
+        case 'high_income': return allRanked.filter(c => c.scores.income >= 85);
+        case 'high_stable': return allRanked.filter(c => c.scores.stable >= 82);
+        case 'high_retain': return allRanked.filter(c => c.scores.retain >= 80);
+        default: return allRanked;
+      }
+    }
+
+    function filterBy(f, el) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderList();
+    }
+
+    // Render company card HTML
+    function renderCompanyCard(company, rank) {
+      const badge = company.wlbBadge;
+      const badgeHtml = badge === 'gold'
+        ? '<span class="wlb-badge wlb-badge--gold">🥇 WLBゴールド</span>'
+        : badge === 'silver'
+        ? '<span class="wlb-badge wlb-badge--silver">🥈 WLBシルバー</span>'
+        : '';
+
+      const financeNote = company.note === 'finance'
+        ? `<div class="finance-note">⚠️ 金融業は業種特性上、安定スコアが低く出る傾向があります</div>`
+        : '';
+
+      const rankClass = rank <= 3 ? 'company-card__rank--top3' : '';
+
+      const wlbOvertimeHtml = company.wlb && company.wlb.overtime != null
+        ? `<span class="company-card__stat">残業 <strong>${company.wlb.overtime}h/月</strong></span>`
+        : `<span class="company-card__stat">残業 <span class="data-preparing">準備中</span></span>`;
+
+      const wlbLeaveHtml = company.wlb && company.wlb.paidLeaveRate != null
+        ? `<span class="company-card__stat">有給 <strong>${company.wlb.paidLeaveRate}%</strong></span>`
+        : `<span class="company-card__stat">有給 <span class="data-preparing">準備中</span></span>`;
+
+      return `
+        <a class="company-card" href="company.html?id=${company.id}" aria-label="${company.name}の詳細を見る">
+          <div class="company-card__top">
+            <div class="company-card__rank ${rankClass} en">${rank}</div>
+            <div class="company-card__info">
+              <div class="company-card__name">${company.name}</div>
+              <div class="company-card__meta">
+                <span>${company.industry}</span>
+                <span>従業員 ${company.employees.toLocaleString()}名</span>
+                <span>設立 ${company.foundedYear}年</span>
+              </div>
+            </div>
+            <div class="company-card__match">
+              <div class="company-card__match-label">マッチング</div>
+              <div class="company-card__match-score en">${company.matchScore}<span>点</span></div>
+            </div>
+          </div>
+
+          <div class="company-card__badges">
+            <span class="axis-badge axis-badge--income">💰 ${company.scores.income}</span>
+            <span class="axis-badge axis-badge--stable">🛡️ ${company.scores.stable}</span>
+            <span class="axis-badge axis-badge--retain">🌱 ${company.scores.retain}</span>
+            ${badgeHtml}
+          </div>
+
+          ${financeNote}
+
+          <div class="company-card__scores">
+            <div class="score-bar-wrap">
+              <div class="score-bar-wrap__label">
+                <span>💰 年収スコア</span>
+                <span class="score-val en" style="color: var(--color-income);">${company.scores.income}</span>
+              </div>
+              <div class="score-bar-track">
+                <div class="score-bar-fill score-bar-fill--income" style="width: ${company.scores.income}%"></div>
+              </div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-bar-wrap__label">
+                <span>🛡️ 安定スコア</span>
+                <span class="score-val en" style="color: var(--color-stable);">${company.scores.stable}</span>
+              </div>
+              <div class="score-bar-track">
+                <div class="score-bar-fill score-bar-fill--stable" style="width: ${company.scores.stable}%"></div>
+              </div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-bar-wrap__label">
+                <span>🌱 定着スコア</span>
+                <span class="score-val en" style="color: var(--color-retain);">${company.scores.retain}</span>
+              </div>
+              <div class="score-bar-track">
+                <div class="score-bar-fill score-bar-fill--retain" style="width: ${company.scores.retain}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="company-card__bottom">
+            <div class="company-card__bottom-stats">
+              <span class="company-card__stat">平均年収 <strong>${company.avgSalary}万円</strong></span>
+              ${wlbOvertimeHtml}
+              ${wlbLeaveHtml}
+            </div>
+            <span class="company-card__arrow">›</span>
+          </div>
+        </a>
+      `;
+    }
+
+    function renderList() {
+      const filtered = getFiltered(currentFilter);
+      const top20 = filtered.slice(0, 20);
+
+      document.getElementById('filterCount').textContent = `${top20.length}社を表示`;
+
+      if (top20.length === 0) {
+        document.getElementById('companyList').innerHTML = `
+          <div class="no-results">
+            <div class="no-results__icon">🔍</div>
+            <div class="no-results__title">条件に該当する企業がありません</div>
+            <p class="no-results__text">絞り込み条件を変えてみてください</p>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('companyList').innerHTML = top20
+        .map((c, i) => renderCompanyCard(c, i + 1))
+        .join('');
+    }
+
+    // Init
+    renderSummary();
+    buildRankedList();
+    renderList();
+  </script>
+
+</body>
+</html>

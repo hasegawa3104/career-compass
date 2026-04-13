@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>企業詳細 — Career Compass</title>
+  <meta name="description" content="企業の年収・安定・定着スコアの詳細データをご確認ください。">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ===== COMPANY DETAIL PAGE ===== */
+
+    /* Company Header */
+    .company-hero {
+      background: linear-gradient(140deg, var(--color-main) 0%, var(--color-sub) 100%);
+      padding: 28px 16px;
+      color: #fff;
+    }
+
+    .company-hero__inner {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .company-hero__back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255,255,255,0.7);
+      font-size: 13px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: 'Noto Sans JP', sans-serif;
+      text-decoration: none;
+    }
+
+    .company-hero__back:hover { color: #fff; }
+
+    .company-hero__name {
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .company-hero__sub {
+      font-size: 14px;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .company-hero__badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Match Score Banner */
+    .match-banner {
+      background: var(--color-bg-white);
+      border-bottom: 2px solid var(--color-border);
+      padding: 16px;
+    }
+
+    .match-banner__inner {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .match-banner__label {
+      font-size: 13px;
+      color: var(--color-text-light);
+    }
+
+    .match-banner__score {
+      font-family: 'Inter', sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--color-main);
+      line-height: 1;
+    }
+
+    .match-banner__score span {
+      font-size: 16px;
+    }
+
+    .match-banner__weights {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .match-banner__weight {
+      font-size: 12px;
+      color: var(--color-text-mute);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Tabs */
+    .detail-tabs {
+      background: var(--color-bg-white);
+      border-bottom: 1.5px solid var(--color-border);
+      position: sticky;
+      top: 64px;
+      z-index: 90;
+    }
+
+    .detail-tabs__inner {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .detail-tabs__inner::-webkit-scrollbar { display: none; }
+
+    .detail-tab {
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text-mute);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all var(--transition);
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: 'Noto Sans JP', sans-serif;
+      min-height: 44px;
+    }
+
+    .detail-tab:hover { color: var(--color-main); }
+
+    .detail-tab.active {
+      color: var(--color-main);
+      border-bottom-color: var(--color-main);
+    }
+
+    /* Detail Content */
+    .detail-content {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .detail-section {
+      display: none;
+    }
+
+    .detail-section.active {
+      display: block;
+    }
+
+    /* Big Score Card */
+    .big-score-card {
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+      border: 2px solid;
+    }
+
+    .big-score-card--income {
+      border-color: var(--color-income);
+      background: linear-gradient(135deg, var(--color-income-bg) 0%, var(--color-bg-white) 60%);
+    }
+
+    .big-score-card--stable {
+      border-color: var(--color-stable);
+      background: linear-gradient(135deg, var(--color-stable-bg) 0%, var(--color-bg-white) 60%);
+    }
+
+    .big-score-card--retain {
+      border-color: var(--color-retain);
+      background: linear-gradient(135deg, var(--color-retain-bg) 0%, var(--color-bg-white) 60%);
+    }
+
+    .big-score-card__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .big-score-card__title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .big-score-card--income .big-score-card__title { color: #a06000; }
+    .big-score-card--stable .big-score-card__title { color: var(--color-stable); }
+    .big-score-card--retain .big-score-card__title { color: var(--color-retain); }
+
+    .big-score-num {
+      font-family: 'Inter', sans-serif;
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .big-score-card--income .big-score-num { color: var(--color-income); }
+    .big-score-card--stable .big-score-num { color: var(--color-stable); }
+    .big-score-card--retain .big-score-num { color: var(--color-retain); }
+
+    .big-score-num small {
+      font-size: 18px;
+      font-weight: 400;
+    }
+
+    .big-score-card__bar {
+      height: 10px;
+      background: rgba(0,0,0,0.08);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .big-score-card__bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 1s ease;
+    }
+
+    .big-score-card--income .big-score-card__bar-fill { background: var(--color-income); }
+    .big-score-card--stable .big-score-card__bar-fill { background: var(--color-stable); }
+    .big-score-card--retain .big-score-card__bar-fill { background: var(--color-retain); }
+
+    /* Data Grid */
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .data-cell {
+      background: var(--color-bg-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .data-cell--full {
+      grid-column: 1 / -1;
+    }
+
+    .data-cell__label {
+      font-size: 11px;
+      color: var(--color-text-mute);
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .data-cell__value {
+      font-family: 'Inter', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-text);
+      line-height: 1.2;
+    }
+
+    .data-cell__unit {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--color-text-mute);
+    }
+
+    .data-cell__note {
+      font-size: 11px;
+      color: var(--color-text-mute);
+      margin-top: 4px;
+    }
+
+    /* Breakdown table */
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .breakdown-table th {
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--color-bg);
+      color: var(--color-text-mute);
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+
+    .breakdown-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: middle;
+    }
+
+    .breakdown-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .breakdown-table .td-val {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .breakdown-table .td-score {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .breakdown-table .td-weight {
+      color: var(--color-text-mute);
+      font-size: 11px;
+    }
+
+    /* WLB Detail */
+    .wlb-detail {
+      background: var(--color-bg-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .wlb-detail__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .wlb-detail__title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-main);
+    }
+
+    .wlb-meters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .wlb-meter {
+      text-align: center;
+      padding: 14px;
+      background: var(--color-bg);
+      border-radius: var(--radius-md);
+    }
+
+    .wlb-meter__label {
+      font-size: 11px;
+      color: var(--color-text-mute);
+      margin-bottom: 6px;
+    }
+
+    .wlb-meter__value {
+      font-family: 'Inter', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--color-main);
+      line-height: 1;
+    }
+
+    .wlb-meter__unit {
+      font-size: 12px;
+      color: var(--color-text-mute);
+    }
+
+    .wlb-meter--good .wlb-meter__value { color: var(--color-retain); }
+    .wlb-meter--warn .wlb-meter__value { color: var(--color-income); }
+
+    /* Source Link */
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--color-sub);
+      padding: 8px 12px;
+      background: var(--color-stable-bg);
+      border-radius: var(--radius-sm);
+      margin-top: 12px;
+    }
+
+    /* Note blocks */
+    .notice-block {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .notice-block--warning {
+      background: #FFF5F5;
+      border-left: 3px solid var(--color-warning);
+      color: var(--color-warning);
+    }
+
+    .notice-block--info {
+      background: var(--color-stable-bg);
+      border-left: 3px solid var(--color-stable);
+      color: var(--color-text-light);
+    }
+
+    .notice-block--muted {
+      background: var(--color-muted-bg);
+      border-left: 3px solid var(--color-border);
+      color: var(--color-text-mute);
+    }
+
+    /* Score breakdown mini card */
+    .breakdown-card {
+      background: var(--color-bg-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .breakdown-card__title {
+      background: var(--color-bg);
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--color-text-mute);
+      letter-spacing: 0.03em;
+    }
+
+    @media (min-width: 500px) {
+      .data-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo">
+        <div class="site-logo__icon">🧭</div>
+        <span class="en">Career Compass</span>
+      </a>
+      <a href="results.html" class="btn header-cta" style="font-size: 12px;">← 一覧に戻る</a>
+    </div>
+  </header>
+
+  <!-- Dynamic content area -->
+  <div id="pageContent">
+    <div style="padding: 60px 16px; text-align: center; color: var(--color-text-mute);">
+      <div style="font-size: 32px; margin-bottom: 12px;">⏳</div>
+      <div>読み込み中...</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="site-footer__logo">🧭 Career Compass</div>
+    <div class="site-footer__links">
+      <a href="index.html">ホーム</a>
+      <a href="check.html">診断</a>
+      <a href="results.html">企業一覧</a>
+    </div>
+    <p>データ出典：EDINET（金融庁）・女性の活躍推進企業データベース（厚生労働省）</p>
+    <p style="margin-top: 6px;">© 2026 Career Compass. All rights reserved.</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script>
+    // ===== COMPANY DETAIL LOGIC =====
+
+    // Parse URL param
+    const urlParams = new URLSearchParams(window.location.search);
+    const companyId = urlParams.get('id') || 'c001';
+
+    // Load weights
+    let weights = { income: 20, stable: 20, retain: 60 };
+    const stored = sessionStorage.getItem('cc_weights');
+    if (stored) { try { weights = JSON.parse(stored); } catch(e) {} }
+
+    // Find company
+    const company = COMPANIES.find(c => c.id === companyId) || COMPANIES[0];
+    const badge = calcWLBBadge(company);
+    const matchScore = calcMatchScore(company, weights);
+
+    // Update page title
+    document.title = `${company.name} — Career Compass`;
+
+    // Generate WLB badge HTML
+    function wlbBadgeHtml(b) {
+      if (b === 'gold')   return '<span class="wlb-badge wlb-badge--gold">🥇 WLBゴールド</span>';
+      if (b === 'silver') return '<span class="wlb-badge wlb-badge--silver">🥈 WLBシルバー</span>';
+      return '<span class="data-preparing">⏳ データなし</span>';
+    }
+
+    function scoreColor(axis) {
+      return axis === 'income' ? 'var(--color-income)'
+           : axis === 'stable' ? 'var(--color-stable)'
+           : 'var(--color-retain)';
+    }
+
+    function getScoreDesc(score) {
+      if (score >= 90) return '非常に高い';
+      if (score >= 80) return '高い';
+      if (score >= 70) return '平均以上';
+      if (score >= 60) return '平均的';
+      return 'やや低い';
+    }
+
+    function dataVal(val, unit, note) {
+      if (val == null) return '<span class="data-preparing">準備中</span>';
+      return `<span class="td-val">${val}${unit ? '<span class="data-cell__unit">' + unit + '</span>' : ''}</span>${note ? '<div class="data-cell__note">' + note + '</div>' : ''}`;
+    }
+
+    // Finance note
+    const financeNoteHtml = company.note === 'finance'
+      ? `<div class="notice-block notice-block--warning">⚠️ <strong>金融業注記：</strong>銀行・保険業は業種特性上、自己資本比率が他業種より低くなる傾向があるため、安定スコアが低く表示される場合があります。</div>`
+      : '';
+
+    // Age note
+    const ageNoteHtml = company.avgAge >= 43
+      ? `<p class="muted-note" style="margin-top: 8px;">※ 平均年齢が高いため、年収はやや高めに表示されます。</p>`
+      : '';
+
+    // Build full page HTML
+    const html = `
+      <!-- Company Hero -->
+      <div class="company-hero">
+        <div class="company-hero__inner">
+          <a href="results.html" class="company-hero__back">← 企業一覧に戻る</a>
+          <h1 class="company-hero__name">${company.name}</h1>
+          <div class="company-hero__sub">
+            <span>${company.industry}</span>
+            <span>設立 ${company.foundedYear}年</span>
+            <span>従業員 ${company.employees.toLocaleString()}名</span>
+            <span>平均年齢 ${company.avgAge}歳</span>
+          </div>
+          <div class="company-hero__badges">
+            ${wlbBadgeHtml(badge)}
+            <span class="axis-badge axis-badge--income">💰 年収 ${company.scores.income}点</span>
+            <span class="axis-badge axis-badge--stable">🛡️ 安定 ${company.scores.stable}点</span>
+            <span class="axis-badge axis-badge--retain">🌱 定着 ${company.scores.retain}点</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Match Score Banner -->
+      <div class="match-banner">
+        <div class="match-banner__inner">
+          <div>
+            <div class="match-banner__label">あなたとのマッチング度</div>
+            <div style="font-size: 12px; color: var(--color-text-mute);">診断結果に基づいた適合スコアです</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="match-banner__score en">${matchScore}<span>点</span></div>
+            <div class="match-banner__weights">
+              <span class="match-banner__weight">💰${weights.income}%</span>
+              <span class="match-banner__weight">🛡️${weights.stable}%</span>
+              <span class="match-banner__weight">🌱${weights.retain}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="detail-tabs">
+        <div class="detail-tabs__inner">
+          <button class="detail-tab active" onclick="switchTab('overview', this)">概要</button>
+          <button class="detail-tab" onclick="switchTab('income', this)">💰 年収</button>
+          <button class="detail-tab" onclick="switchTab('stable', this)">🛡️ 安定</button>
+          <button class="detail-tab" onclick="switchTab('retain', this)">🌱 定着</button>
+          <button class="detail-tab" onclick="switchTab('wlb', this)">⚖️ WLB</button>
+        </div>
+      </div>
+
+      <!-- Detail Content -->
+      <div class="detail-content">
+
+        <!-- OVERVIEW TAB -->
+        <div class="detail-section active" id="tab-overview">
+          ${financeNoteHtml}
+
+          <div class="big-score-card big-score-card--income" style="margin-bottom: 12px;">
+            <div class="big-score-card__header">
+              <div class="big-score-card__title">💰 年収スコア</div>
+              <div class="big-score-num">${company.scores.income}<small>点</small></div>
+            </div>
+            <div class="big-score-card__bar">
+              <div class="big-score-card__bar-fill" style="width: ${company.scores.income}%"></div>
+            </div>
+            <div class="data-grid">
+              <div class="data-cell">
+                <div class="data-cell__label">平均年収</div>
+                <div class="data-cell__value">${company.avgSalary}<span class="data-cell__unit">万円</span></div>
+              </div>
+              <div class="data-cell">
+                <div class="data-cell__label">平均年齢</div>
+                <div class="data-cell__value">${company.avgAge}<span class="data-cell__unit">歳</span></div>
+              </div>
+            </div>
+            ${ageNoteHtml}
+          </div>
+
+          <div class="big-score-card big-score-card--stable" style="margin-bottom: 12px;">
+            <div class="big-score-card__header">
+              <div class="big-score-card__title">🛡️ 安定スコア</div>
+              <div class="big-score-num">${company.scores.stable}<small>点</small></div>
+            </div>
+            <div class="big-score-card__bar">
+              <div class="big-score-card__bar-fill" style="width: ${company.scores.stable}%"></div>
+            </div>
+            <div class="data-grid">
+              <div class="data-cell">
+                <div class="data-cell__label">自己資本比率</div>
+                <div class="data-cell__value">${company.details.equityRatio}<span class="data-cell__unit">%</span></div>
+              </div>
+              <div class="data-cell">
+                <div class="data-cell__label">営業利益率</div>
+                <div class="data-cell__value">${company.details.operatingMargin}<span class="data-cell__unit">%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="big-score-card big-score-card--retain">
+            <div class="big-score-card__header">
+              <div class="big-score-card__title">🌱 定着スコア</div>
+              <div class="big-score-num">${company.scores.retain}<small>点</small></div>
+            </div>
+            <div class="big-score-card__bar">
+              <div class="big-score-card__bar-fill" style="width: ${company.scores.retain}%"></div>
+            </div>
+            <div class="data-grid">
+              <div class="data-cell">
+                <div class="data-cell__label">平均勤続年数</div>
+                <div class="data-cell__value">${company.details.avgTenure}<span class="data-cell__unit">年</span></div>
+              </div>
+              <div class="data-cell">
+                <div class="data-cell__label">男性育休取得率</div>
+                <div class="data-cell__value">${company.details.malePaternalLeave}<span class="data-cell__unit">%</span></div>
+              </div>
+              <div class="data-cell">
+                <div class="data-cell__label">女性管理職比率</div>
+                <div class="data-cell__value">${company.details.femaleManagerRatio}<span class="data-cell__unit">%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- WLB quick view -->
+          <div class="wlb-detail" style="margin-top: 12px;">
+            <div class="wlb-detail__header">
+              <div class="wlb-detail__title">⚖️ ワークライフバランス</div>
+              ${wlbBadgeHtml(badge)}
+            </div>
+            <div class="wlb-meters">
+              <div class="wlb-meter ${company.wlb.overtime <= 20 ? 'wlb-meter--good' : 'wlb-meter--warn'}">
+                <div class="wlb-meter__label">月平均残業時間</div>
+                <div class="wlb-meter__value en">${company.wlb.overtime}</div>
+                <div class="wlb-meter__unit">時間 / 月</div>
+              </div>
+              <div class="wlb-meter ${company.wlb.paidLeaveRate >= 70 ? 'wlb-meter--good' : 'wlb-meter--warn'}">
+                <div class="wlb-meter__label">有給取得率</div>
+                <div class="wlb-meter__value en">${company.wlb.paidLeaveRate}</div>
+                <div class="wlb-meter__unit">%</div>
+              </div>
+            </div>
+            <div class="notice-block notice-block--info">
+              ℹ️ WLBバッジはマッチングスコアの計算には含まれません。参考情報として確認してください。
+            </div>
+          </div>
+
+          <a href="${company.source}" target="_blank" rel="noopener" class="source-link">
+            🔗 データ出典ページを確認する（公式サイト）
+          </a>
+        </div>
+
+        <!-- INCOME TAB -->
+        <div class="detail-section" id="tab-income">
+          <div class="big-score-card big-score-card--income">
+            <div class="big-score-card__header">
+              <div class="big-score-card__title">💰 年収スコア</div>
+              <div class="big-score-num" style="color: var(--color-income);">${company.scores.income}<small>点</small></div>
+            </div>
+            <div class="big-score-card__bar">
+              <div class="big-score-card__bar-fill" style="width: ${company.scores.income}%"></div>
+            </div>
+            <p style="font-size: 13px; color: var(--color-text-mute); margin-bottom: 16px;">
+              評価：<strong style="color: var(--color-text);">${getScoreDesc(company.scores.income)}</strong>（上場企業平均との比較）
+            </p>
+          </div>
+
+          <div class="data-grid" style="margin-top: 16px;">
+            <div class="data-cell">
+              <div class="data-cell__label">平均年収</div>
+              <div class="data-cell__value">${company.avgSalary}<span class="data-cell__unit">万円</span></div>
+              <div class="data-cell__note">出典：有価証券報告書（EDINET）</div>
+            </div>
+            <div class="data-cell">
+              <div class="data-cell__label">平均年齢</div>
+              <div class="data-cell__value">${company.avgAge}<span class="data-cell__unit">歳</span></div>
+            </div>
+            <div class="data-cell">
+              <div class="data-cell__label">上場企業平均年収</div>
+              <div class="data-cell__value" style="font-size: 16px; color: var(--color-text-mute);">630<span class="data-cell__unit">万円</span></div>
+              <div class="data-cell__note">参考値（2023年度）</div>
+            </div>
+          </div>
+
+          ${ageNoteHtml}
+
+          <div class="breakdown-card" style="margin-top: 16px;">
+            <div class="breakdown-card__title">スコアリング基準（年収スコア）</div>
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>平均年収帯</th>
+                  <th>スコア</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${[
+                  ['850万円以上', '100点', company.avgSalary >= 850],
+                  ['750〜850万円', '95点', company.avgSalary >= 750 && company.avgSalary < 850],
+                  ['650〜750万円', '85点', company.avgSalary >= 650 && company.avgSalary < 750],
+                  ['550〜650万円', '75点', company.avgSalary >= 550 && company.avgSalary < 650],
+                  ['450〜550万円', '60点', company.avgSalary >= 450 && company.avgSalary < 550],
+                  ['350〜450万円', '40点', company.avgSalary >= 350 && company.avgSalary < 450],
+                  ['350万円未満', '20点', company.avgSalary < 350],
+                ].map(([range, score, active]) => `
+                  <tr style="${active ? 'background: var(--color-income-bg);' : ''}">
+                    <td>${active ? '▶ ' : ''}${range}</td>
+                    <td class="td-score" style="color: ${active ? 'var(--color-income)' : 'var(--color-text-mute)'};">${score}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notice-block notice-block--info" style="margin-top: 12px;">
+            ℹ️ データ出典：有価証券報告書（EDINET）。対象は連結または単体の従業員平均給与です。
+          </div>
+        </div>
+
+        <!-- STABLE TAB -->
+        <div class="detail-section" id="tab-stable">
+          ${financeNoteHtml}
+          <div class="big-score-card big-score-card--stable">
+            <div class="big-score-card__header">
+              <div class="big-score-card__title">🛡️ 安定スコア</div>
+              <div class="big-score-num" style="color: var(--color-stable);">${company.scores.stable}<small>点</small></div>
+            </div>
+            <div class="big-score-card__bar">
+              <div class="big-score-card__bar-fill" style="width: ${company.scores.stable}%"></div>
+            </div>
+            <p style="font-size: 13px; color: var(--color-text-mute);">
+              評価：<strong style="color: var(--color-text);">${getScoreDesc(company.scores.stable)}</strong>（財務4指標の重み付き評価）
+            </p>
+          </div>
+
+          <div class="breakdown-card" style="margin-top: 16px;">
+            <div class="breakdown-card__title">安定スコア 内訳（4指標）</div>
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>指標</th>
+                  <th>実績値</th>
+                  <th>重み</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>営業利益率</td>
+                  <td class="td-val">${company.details.operatingMargin}%</td>
+                  <td class="td-weight">40%</td>
+                </tr>
+                <tr>
+                  <td>従業員数</td>
+                  <td class="td-val">${company.employees.toLocaleString()}名</td>
+                  <td class="td-weight">25%</td>
+                </tr>
+                <tr>
+                  <td>自己資本比率</td>
+                  <td class="td-val">${company.details.equityRatio}%</td>
+                  <td class="td-weight">20%</td>
+                </tr>
+                <tr>
+                  <td>設立年数</td>
+                  <td class="td-val">${2026 - company.foundedYear}年（${company.foundedYear}年創業）</td>
+                  <td class="td-weight">15%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="data-grid" style="margin-top: 12px;">
+            <div class="data-cell">
+              <div class="data-cell__label">自己資本比率</div>
+              <div class="data-cell__value">${company.details.equityRatio}<span class="data-cell__unit">%</span></div>
+            </div>
+            <div class="data-cell">
+              <div class="data-cell__label">営業利益率</div>
+              <div class="data-cell__value">${company.details.operatingMargin}<span class="data-cell__unit">%</span></div>
+            </div>
+            <div class="data-cell">
+              <div class="data-cell__label">設立年</div>
+              <div class="data-cell__value">${company.foundedYear}<span class="data-cell__unit">年</span></div>
+            </div>
+          </div>
+
+          <div class="notice-block notice-block--info" style="margin-top: 12px;">
+            ℹ️ データ出典：有価証券報告書（EDINET）。財務指標は直近年度の数値です。
+          </div>
+          ${company.note === 'finance' ? `
+          <div class="notice-block notice-block--warning" style="margin-top: 8px;">
+            ⚠️ 銀行・金融業は自己資本比率が構造上低くなるため、スコアが他業種より低く出ます。将来的に業種別補正を導入予定です。
+          </div>` : ''}
+        </div>
+
+        <!-- RETAIN TAB -->
+        <div class="detail-section" id="tab-retain">
+          <div class="big-score-card big-score-card--retain">
+            <div class="big-score-card__header">
+              <div class="big-score-card__title">🌱 定着スコア</div>
+              <div class="big-score-num" style="color: var(--color-retain);">${company.scores.retain}<small>点</small></div>
+            </div>
+            <div class="big-score-card__bar">
+              <div class="big-score-card__bar-fill" style="width: ${company.scores.retain}%"></div>
+            </div>
+            <p style="font-size: 13px; color: var(--color-text-mute);">
+              評価：<strong style="color: var(--color-text);">${getScoreDesc(company.scores.retain)}</strong>（厚労省DB×EDINET、5指標の重み付き評価）
+            </p>
+          </div>
+
+          <div class="breakdown-card" style="margin-top: 16px;">
+            <div class="breakdown-card__title">定着スコア 内訳（5指標）</div>
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>指標</th>
+                  <th>実績値</th>
+                  <th>重み</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>平均勤続年数</td>
+                  <td class="td-val">${company.details.avgTenure}年</td>
+                  <td class="td-weight">40%</td>
+                </tr>
+                <tr>
+                  <td>男女継続勤務年数差</td>
+                  <td class="td-val">${company.details.genderTenureDiff}年</td>
+                  <td class="td-weight">15%</td>
+                </tr>
+                <tr>
+                  <td>男性育休取得率</td>
+                  <td class="td-val">${company.details.malePaternalLeave}%</td>
+                  <td class="td-weight">15%</td>
+                </tr>
+                <tr>
+                  <td>女性管理職比率</td>
+                  <td class="td-val">${company.details.femaleManagerRatio}%</td>
+                  <td class="td-weight">15%</td>
+                </tr>
+                <tr>
+                  <td>男女賃金格差</td>
+                  <td class="td-val">${company.details.genderWageGap}%</td>
+                  <td class="td-weight">15%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="data-grid" style="margin-top: 12px;">
+            <div class="data-cell">
+              <div class="data-cell__label">平均勤続年数</div>
+              <div class="data-cell__value">${company.details.avgTenure}<span class="data-cell__unit">年</span></div>
+            </div>
+            <div class="data-cell">
+              <div class="data-cell__label">男性育休取得率</div>
+              <div class="data-cell__value">${company.details.malePaternalLeave}<span class="data-cell__unit">%</span></div>
+            </div>
+            <div class="data-cell">
+              <div class="data-cell__label">女性管理職比率</div>
+              <div class="data-cell__value">${company.details.femaleManagerRatio}<span class="data-cell__unit">%</span></div>
+            </div>
+            <div class="data-cell">
+              <div class="data-cell__label">男女賃金格差</div>
+              <div class="data-cell__value">${company.details.genderWageGap}<span class="data-cell__unit">%</span></div>
+              <div class="data-cell__note">女性÷男性（高いほど格差小）</div>
+            </div>
+            <div class="data-cell">
+              <div class="data-cell__label">女性育休取得率</div>
+              <div class="data-cell__value">${company.details.femaleMaternityLeave}<span class="data-cell__unit">%</span></div>
+              <div class="data-cell__note">※ スコア対象外（参考）</div>
+            </div>
+            <div class="data-cell">
+              <div class="data-cell__label">男女年数差</div>
+              <div class="data-cell__value">${company.details.genderTenureDiff}<span class="data-cell__unit">年</span></div>
+            </div>
+          </div>
+
+          <div class="notice-block notice-block--muted" style="margin-top: 12px;">
+            ※ 女性の育休取得率は大半の上場企業で95%以上と差がつきにくいため、スコア計算から除外しています。参考情報として表示しています。
+          </div>
+          <div class="notice-block notice-block--info" style="margin-top: 8px;">
+            ℹ️ データ出典：女性の活躍推進企業データベース（厚生労働省）・有価証券報告書（EDINET）
+          </div>
+        </div>
+
+        <!-- WLB TAB -->
+        <div class="detail-section" id="tab-wlb">
+          <div class="wlb-detail">
+            <div class="wlb-detail__header">
+              <div class="wlb-detail__title">⚖️ ワークライフバランス</div>
+              ${wlbBadgeHtml(badge)}
+            </div>
+
+            <div class="wlb-meters">
+              <div class="wlb-meter ${company.wlb.overtime != null && company.wlb.overtime <= 20 ? 'wlb-meter--good' : 'wlb-meter--warn'}">
+                <div class="wlb-meter__label">月平均残業時間</div>
+                ${company.wlb.overtime != null
+                  ? `<div class="wlb-meter__value en">${company.wlb.overtime}</div><div class="wlb-meter__unit">時間 / 月</div>`
+                  : `<div class="data-preparing" style="font-size: 14px; margin-top: 4px;">データ準備中</div>`
+                }
+              </div>
+              <div class="wlb-meter ${company.wlb.paidLeaveRate != null && company.wlb.paidLeaveRate >= 70 ? 'wlb-meter--good' : 'wlb-meter--warn'}">
+                <div class="wlb-meter__label">有給取得率</div>
+                ${company.wlb.paidLeaveRate != null
+                  ? `<div class="wlb-meter__value en">${company.wlb.paidLeaveRate}</div><div class="wlb-meter__unit">%</div>`
+                  : `<div class="data-preparing" style="font-size: 14px; margin-top: 4px;">データ準備中</div>`
+                }
+              </div>
+            </div>
+
+            <div class="notice-block notice-block--info">
+              <p style="margin-bottom: 6px;"><strong>バッジ判定基準</strong></p>
+              <p>🥇 ゴールド：残業 <strong>20時間以下</strong> かつ 有給 <strong>70%以上</strong></p>
+              <p>🥈 シルバー：いずれか一方を達成</p>
+            </div>
+          </div>
+
+          <div class="notice-block notice-block--muted" style="margin-top: 4px;">
+            ⚠️ WLBバッジはマッチングスコアの計算には含まれません。バッジがない場合は「データ不明」であり、「悪い企業」ではありません。
+          </div>
+
+          <div class="notice-block notice-block--info" style="margin-top: 8px;">
+            ℹ️ データ出典：女性の活躍推進企業データベース（厚生労働省）・各社サステナビリティレポート
+          </div>
+
+          <a href="${company.source}" target="_blank" rel="noopener" class="source-link">
+            🔗 公式ESGデータページを確認する
+          </a>
+        </div>
+
+      </div><!-- /.detail-content -->
+
+      <!-- Back to list -->
+      <div style="max-width: 700px; margin: 0 auto; padding: 0 16px 40px; text-align: center;">
+        <a href="results.html" class="btn btn--outline">← 企業一覧に戻る</a>
+        <div style="margin-top: 12px;">
+          <a href="check.html" style="font-size: 13px; color: var(--color-text-mute);">診断をやり直す</a>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('pageContent').innerHTML = html;
+
+    // Tab switching
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.detail-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      el.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+
+</body>
+</html>

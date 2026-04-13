@@ -1,0 +1,569 @@
+/**
+ * Career Compass — Sample Company Data
+ * 50社リストをベースにしたサンプルデータ（プロトタイプ用）
+ */
+
+const COMPANIES = [
+  {
+    id: "c001",
+    name: "ゆうちょ銀行",
+    nameEn: "Japan Post Bank",
+    industry: "金融・銀行",
+    industryCode: "finance",
+    employees: 12847,
+    foundedYear: 2007,
+    avgAge: 40.2,
+    avgSalary: 680,
+    wlb: { overtime: 6.8, paidLeaveRate: 95.2 },
+    scores: { income: 85, stable: 72, retain: 94 },
+    details: {
+      equityRatio: 8.2,
+      operatingMargin: 12.4,
+      avgTenure: 14.2,
+      genderTenureDiff: 1.8,
+      malePaternalLeave: 72.3,
+      femaleManagerRatio: 22.1,
+      genderWageGap: 75.4,
+      femaleMaternityLeave: 100.0,
+    },
+    note: "finance",
+    source: "https://www.jp-bank.japanpost.jp/sustainability/esg-index/data/society/"
+  },
+  {
+    id: "c002",
+    name: "SCSK",
+    nameEn: "SCSK Corporation",
+    industry: "情報・通信",
+    industryCode: "it",
+    employees: 7200,
+    foundedYear: 1969,
+    avgAge: 40.5,
+    avgSalary: 780,
+    wlb: { overtime: 17.5, paidLeaveRate: 89.5 },
+    scores: { income: 95, stable: 86, retain: 88 },
+    details: {
+      equityRatio: 69.2,
+      operatingMargin: 11.3,
+      avgTenure: 18.1,
+      genderTenureDiff: 2.3,
+      malePaternalLeave: 68.0,
+      femaleManagerRatio: 29.4,
+      genderWageGap: 76.2,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.scsk.jp/corp/csr/non_financial.html"
+  },
+  {
+    id: "c003",
+    name: "MonotaRO",
+    nameEn: "MonotaRO Co., Ltd.",
+    industry: "卸売・EC",
+    industryCode: "retail",
+    employees: 2100,
+    foundedYear: 2000,
+    avgAge: 34.8,
+    avgSalary: 610,
+    wlb: { overtime: 16.0, paidLeaveRate: 84.9 },
+    scores: { income: 75, stable: 82, retain: 80 },
+    details: {
+      equityRatio: 58.7,
+      operatingMargin: 9.8,
+      avgTenure: 8.4,
+      genderTenureDiff: 1.2,
+      malePaternalLeave: 58.3,
+      femaleManagerRatio: 24.1,
+      genderWageGap: 80.1,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://corp.monotaro.com/ir/sustainability/sustainability_06.html"
+  },
+  {
+    id: "c004",
+    name: "オイレス工業",
+    nameEn: "Oiles Corporation",
+    industry: "機械・製造",
+    industryCode: "machinery",
+    employees: 1830,
+    foundedYear: 1952,
+    avgAge: 42.1,
+    avgSalary: 620,
+    wlb: { overtime: 5.9, paidLeaveRate: 81.2 },
+    scores: { income: 75, stable: 83, retain: 79 },
+    details: {
+      equityRatio: 72.1,
+      operatingMargin: 8.4,
+      avgTenure: 19.3,
+      genderTenureDiff: 4.1,
+      malePaternalLeave: 41.2,
+      femaleManagerRatio: 11.3,
+      genderWageGap: 71.8,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.oiles.co.jp/sustainability/esg-data/"
+  },
+  {
+    id: "c005",
+    name: "フリュー",
+    nameEn: "Furyu Corporation",
+    industry: "エンタメ・ゲーム",
+    industryCode: "entertainment",
+    employees: 980,
+    foundedYear: 2007,
+    avgAge: 36.2,
+    avgSalary: 550,
+    wlb: { overtime: 17.3, paidLeaveRate: 90.3 },
+    scores: { income: 60, stable: 70, retain: 87 },
+    details: {
+      equityRatio: 61.4,
+      operatingMargin: 10.2,
+      avgTenure: 8.9,
+      genderTenureDiff: 2.6,
+      malePaternalLeave: 100.0,
+      femaleManagerRatio: 27.7,
+      genderWageGap: 78.3,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.furyu.jp/sustainability/data/"
+  },
+  {
+    id: "c006",
+    name: "住友ファーマ",
+    nameEn: "Sumitomo Pharma Co., Ltd.",
+    industry: "医薬品",
+    industryCode: "pharma",
+    employees: 5430,
+    foundedYear: 1897,
+    avgAge: 41.6,
+    avgSalary: 820,
+    wlb: { overtime: 3.7, paidLeaveRate: 76.8 },
+    scores: { income: 100, stable: 74, retain: 78 },
+    details: {
+      equityRatio: 54.3,
+      operatingMargin: 5.2,
+      avgTenure: 16.8,
+      genderTenureDiff: 3.7,
+      malePaternalLeave: 62.1,
+      femaleManagerRatio: 18.4,
+      genderWageGap: 72.9,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.sumitomo-pharma.co.jp/sustainability/csr_data.html"
+  },
+  {
+    id: "c007",
+    name: "三菱ガス化学",
+    nameEn: "Mitsubishi Gas Chemical Co., Inc.",
+    industry: "化学",
+    industryCode: "chemistry",
+    employees: 4200,
+    foundedYear: 1918,
+    avgAge: 43.2,
+    avgSalary: 750,
+    wlb: { overtime: 14.6, paidLeaveRate: 91.5 },
+    scores: { income: 95, stable: 88, retain: 82 },
+    details: {
+      equityRatio: 65.8,
+      operatingMargin: 11.7,
+      avgTenure: 20.1,
+      genderTenureDiff: 5.2,
+      malePaternalLeave: 48.9,
+      femaleManagerRatio: 9.8,
+      genderWageGap: 70.4,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.mgc.co.jp/sustainability/society/glance.html"
+  },
+  {
+    id: "c008",
+    name: "カルビー",
+    nameEn: "Calbee, Inc.",
+    industry: "食品",
+    industryCode: "food",
+    employees: 3450,
+    foundedYear: 1949,
+    avgAge: 39.8,
+    avgSalary: 590,
+    wlb: { overtime: 14.0, paidLeaveRate: 74.8 },
+    scores: { income: 75, stable: 80, retain: 76 },
+    details: {
+      equityRatio: 62.3,
+      operatingMargin: 8.9,
+      avgTenure: 12.4,
+      genderTenureDiff: 2.8,
+      malePaternalLeave: 55.4,
+      femaleManagerRatio: 21.3,
+      genderWageGap: 78.6,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.calbee.co.jp/sustainability/esg-data/pdf/esg.pdf"
+  },
+  {
+    id: "c009",
+    name: "小糸製作所",
+    nameEn: "Koito Manufacturing Co., Ltd.",
+    industry: "自動車部品",
+    industryCode: "auto",
+    employees: 6820,
+    foundedYear: 1915,
+    avgAge: 41.5,
+    avgSalary: 680,
+    wlb: { overtime: 9.4, paidLeaveRate: 86.2 },
+    scores: { income: 85, stable: 87, retain: 85 },
+    details: {
+      equityRatio: 74.1,
+      operatingMargin: 9.3,
+      avgTenure: 17.2,
+      genderTenureDiff: 3.4,
+      malePaternalLeave: 59.7,
+      femaleManagerRatio: 13.2,
+      genderWageGap: 72.8,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.koito.co.jp/sustainability/esg/data-society/"
+  },
+  {
+    id: "c010",
+    name: "シモジマ",
+    nameEn: "Shimojima Co., Ltd.",
+    industry: "卸売・流通",
+    industryCode: "wholesale",
+    employees: 1398,
+    foundedYear: 1947,
+    avgAge: 40.1,
+    avgSalary: 510,
+    wlb: { overtime: 0.9, paidLeaveRate: 72.5 },
+    scores: { income: 60, stable: 72, retain: 74 },
+    details: {
+      equityRatio: 55.4,
+      operatingMargin: 4.8,
+      avgTenure: 15.1,
+      genderTenureDiff: 2.1,
+      malePaternalLeave: 40.0,
+      femaleManagerRatio: 20.0,
+      genderWageGap: 76.8,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.shimojima.co.jp/sustainability/esgdata.html"
+  },
+  {
+    id: "c011",
+    name: "堀場製作所",
+    nameEn: "HORIBA, Ltd.",
+    industry: "精密機器",
+    industryCode: "precision",
+    employees: 3180,
+    foundedYear: 1945,
+    avgAge: 42.3,
+    avgSalary: 740,
+    wlb: { overtime: 15.3, paidLeaveRate: 81.4 },
+    scores: { income: 95, stable: 85, retain: 80 },
+    details: {
+      equityRatio: 68.9,
+      operatingMargin: 13.2,
+      avgTenure: 17.6,
+      genderTenureDiff: 3.8,
+      malePaternalLeave: 52.1,
+      femaleManagerRatio: 16.4,
+      genderWageGap: 74.1,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.horiba.com/jpn/company/social-responsibility/data-of-human-resouces-and-esg/"
+  },
+  {
+    id: "c012",
+    name: "イオンディライト",
+    nameEn: "AEON Delight Co., Ltd.",
+    industry: "サービス・施設管理",
+    industryCode: "service",
+    employees: 8940,
+    foundedYear: 1969,
+    avgAge: 38.7,
+    avgSalary: 480,
+    wlb: { overtime: 13.5, paidLeaveRate: 69.8 },
+    scores: { income: 40, stable: 76, retain: 68 },
+    details: {
+      equityRatio: 48.6,
+      operatingMargin: 6.1,
+      avgTenure: 11.2,
+      genderTenureDiff: 3.1,
+      malePaternalLeave: 38.4,
+      femaleManagerRatio: 15.7,
+      genderWageGap: 73.2,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.aeondelight.co.jp/sustainability/data.html"
+  },
+  {
+    id: "c013",
+    name: "DOWAホールディングス",
+    nameEn: "DOWA Holdings Co., Ltd.",
+    industry: "非鉄金属",
+    industryCode: "metals",
+    employees: 2640,
+    foundedYear: 1884,
+    avgAge: 41.9,
+    avgSalary: 720,
+    wlb: { overtime: 17.4, paidLeaveRate: 78.3 },
+    scores: { income: 85, stable: 89, retain: 77 },
+    details: {
+      equityRatio: 59.3,
+      operatingMargin: 10.8,
+      avgTenure: 18.4,
+      genderTenureDiff: 4.6,
+      malePaternalLeave: 44.3,
+      femaleManagerRatio: 12.1,
+      genderWageGap: 72.3,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://hd.dowa.co.jp/ja/csr/esg/data/society.html"
+  },
+  {
+    id: "c014",
+    name: "UBE",
+    nameEn: "UBE Corporation",
+    industry: "化学・素材",
+    industryCode: "chemistry",
+    employees: 4520,
+    foundedYear: 1897,
+    avgAge: 43.1,
+    avgSalary: 700,
+    wlb: { overtime: 15.8, paidLeaveRate: 88.3 },
+    scores: { income: 85, stable: 84, retain: 84 },
+    details: {
+      equityRatio: 52.7,
+      operatingMargin: 7.4,
+      avgTenure: 19.2,
+      genderTenureDiff: 4.9,
+      malePaternalLeave: 56.2,
+      femaleManagerRatio: 10.8,
+      genderWageGap: 71.6,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.ube.com/ube/sustainability/pdf/data/esg/esg_society.pdf"
+  },
+  {
+    id: "c015",
+    name: "テルモ",
+    nameEn: "Terumo Corporation",
+    industry: "医療機器",
+    industryCode: "medical",
+    employees: 8100,
+    foundedYear: 1921,
+    avgAge: 40.8,
+    avgSalary: 760,
+    wlb: { overtime: 16.1, paidLeaveRate: 71.0 },
+    scores: { income: 95, stable: 86, retain: 75 },
+    details: {
+      equityRatio: 66.8,
+      operatingMargin: 12.1,
+      avgTenure: 15.9,
+      genderTenureDiff: 3.2,
+      malePaternalLeave: 61.4,
+      femaleManagerRatio: 17.8,
+      genderWageGap: 75.9,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.terumo.co.jp/sites/g/files/qlpvch151/files/document/2022-04/SR_2021_J_13.pdf"
+  },
+  {
+    id: "c016",
+    name: "SBIホールディングス",
+    nameEn: "SBI Holdings, Inc.",
+    industry: "金融・フィンテック",
+    industryCode: "finance",
+    employees: 6200,
+    foundedYear: 1999,
+    avgAge: 38.4,
+    avgSalary: 820,
+    wlb: { overtime: 14.0, paidLeaveRate: 75.6 },
+    scores: { income: 100, stable: 68, retain: 76 },
+    details: {
+      equityRatio: 12.4,
+      operatingMargin: 15.8,
+      avgTenure: 8.2,
+      genderTenureDiff: 1.8,
+      malePaternalLeave: 48.2,
+      femaleManagerRatio: 21.5,
+      genderWageGap: 73.8,
+      femaleMaternityLeave: 100.0,
+    },
+    note: "finance",
+    source: "https://www.sbigroup.co.jp/investors/library/annualreport/pdf/2025ar_jp_60.pdf"
+  },
+  {
+    id: "c017",
+    name: "小林製薬",
+    nameEn: "Kobayashi Pharmaceutical Co., Ltd.",
+    industry: "医薬品・日用品",
+    industryCode: "pharma",
+    employees: 2840,
+    foundedYear: 1919,
+    avgAge: 40.1,
+    avgSalary: 640,
+    wlb: { overtime: 18.3, paidLeaveRate: 68.7 },
+    scores: { income: 75, stable: 82, retain: 70 },
+    details: {
+      equityRatio: 67.1,
+      operatingMargin: 14.2,
+      avgTenure: 13.8,
+      genderTenureDiff: 3.6,
+      malePaternalLeave: 43.2,
+      femaleManagerRatio: 15.9,
+      genderWageGap: 72.4,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.kobayashi.co.jp/contribution/esgdata/"
+  },
+  {
+    id: "c018",
+    name: "ウシオ電機",
+    nameEn: "Ushio Inc.",
+    industry: "電気機器",
+    industryCode: "electronics",
+    employees: 2380,
+    foundedYear: 1964,
+    avgAge: 43.6,
+    avgSalary: 700,
+    wlb: { overtime: 9.4, paidLeaveRate: 71.8 },
+    scores: { income: 85, stable: 80, retain: 76 },
+    details: {
+      equityRatio: 70.3,
+      operatingMargin: 8.6,
+      avgTenure: 19.9,
+      genderTenureDiff: 4.3,
+      malePaternalLeave: 35.4,
+      femaleManagerRatio: 7.2,
+      genderWageGap: 70.8,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.ushio.co.jp/jp/sustainability/img/data/esg_data/social_jp_202408.pdf"
+  },
+  {
+    id: "c019",
+    name: "メタウォーター",
+    nameEn: "Metawater Co., Ltd.",
+    industry: "インフラ・上下水道",
+    industryCode: "infrastructure",
+    employees: 1820,
+    foundedYear: 2008,
+    avgAge: 40.5,
+    avgSalary: 620,
+    wlb: { overtime: 17.0, paidLeaveRate: 66.9 },
+    scores: { income: 75, stable: 74, retain: 71 },
+    details: {
+      equityRatio: 44.8,
+      operatingMargin: 7.2,
+      avgTenure: 13.4,
+      genderTenureDiff: 3.8,
+      malePaternalLeave: 38.1,
+      femaleManagerRatio: 10.4,
+      genderWageGap: 71.3,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.metawater.co.jp/sustainability/esg/"
+  },
+  {
+    id: "c020",
+    name: "日本製鋼所",
+    nameEn: "Japan Steel Works, Ltd.",
+    industry: "鉄鋼・機械",
+    industryCode: "steel",
+    employees: 3620,
+    foundedYear: 1907,
+    avgAge: 41.2,
+    avgSalary: 680,
+    wlb: { overtime: 17.6, paidLeaveRate: 67.4 },
+    scores: { income: 85, stable: 86, retain: 72 },
+    details: {
+      equityRatio: 58.6,
+      operatingMargin: 10.4,
+      avgTenure: 17.8,
+      genderTenureDiff: 5.1,
+      malePaternalLeave: 42.3,
+      femaleManagerRatio: 8.7,
+      genderWageGap: 70.2,
+      femaleMaternityLeave: 100.0,
+    },
+    note: null,
+    source: "https://www.jsw.co.jp/ja/sustainability/esgdata_social.html"
+  }
+];
+
+// スコアリングロジック
+function calcIncomeScore(avgSalaryMen) {
+  if (avgSalaryMen >= 850) return 100;
+  if (avgSalaryMen >= 750) return 95;
+  if (avgSalaryMen >= 650) return 85;
+  if (avgSalaryMen >= 550) return 75;
+  if (avgSalaryMen >= 450) return 60;
+  if (avgSalaryMen >= 350) return 40;
+  return 20;
+}
+
+function calcWLBBadge(company) {
+  const { overtime, paidLeaveRate } = company.wlb || {};
+  if (overtime == null || paidLeaveRate == null) return null;
+  if (overtime <= 20 && paidLeaveRate >= 70) return 'gold';
+  if (overtime <= 20 || paidLeaveRate >= 70) return 'silver';
+  return null;
+}
+
+// マッチングスコア計算
+function calcMatchScore(company, weights) {
+  const { income = 33, stable = 33, retain = 34 } = weights;
+  return Math.round(
+    (company.scores.income * income / 100) +
+    (company.scores.stable * stable / 100) +
+    (company.scores.retain * retain / 100)
+  );
+}
+
+// 診断ロジック：5問 → 重み算出
+function calcWeightsFromAnswers(answers) {
+  let income = 0, stable = 0, retain = 0;
+  answers.forEach(a => {
+    if (a === 'income') income += 20;
+    else if (a === 'stable') stable += 20;
+    else if (a === 'retain') retain += 20;
+  });
+  const total = income + stable + retain;
+  if (total === 0) return { income: 33, stable: 33, retain: 34 };
+  // 小数点以下は四捨五入、合計を100に調整
+  const wi = Math.round(income * 100 / total);
+  const ws = Math.round(stable * 100 / total);
+  const wr = 100 - wi - ws;
+  return { income: wi, stable: ws, retain: wr };
+}
+
+// ユーザータイプ名
+function getUserTypeName(weights) {
+  const max = Math.max(weights.income, weights.stable, weights.retain);
+  if (weights.income === max) return '年収重視型';
+  if (weights.stable === max) return '安定重視型';
+  return '定着重視型';
+}
+
+// ユーザータイプ説明
+function getUserTypeDesc(weights) {
+  const max = Math.max(weights.income, weights.stable, weights.retain);
+  if (weights.income === max) return '高い収入を重視し、キャリアアップを大切にするタイプです。';
+  if (weights.stable === max) return '財務的に安定した企業で長期的に安心して働きたいタイプです。';
+  return 'ライフイベントを経ても働き続けられる環境を大切にするタイプです。';
+}

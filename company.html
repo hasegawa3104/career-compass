@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>キャリア診断 — Career Compass</title>
+  <meta name="description" content="5問の診断であなたの価値観を分析。年収・安定・定着の重みを算出します。">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ===== DIAGNOSIS PAGE ===== */
+
+    body {
+      background: var(--color-bg);
+    }
+
+    .diag-wrapper {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header area of check */
+    .diag-top {
+      background: var(--color-bg-white);
+      border-bottom: 1.5px solid var(--color-border);
+      padding: 16px;
+    }
+
+    .diag-top__inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .diag-progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .diag-progress-label__qnum {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-main);
+    }
+
+    .diag-progress-label__back {
+      font-size: 13px;
+      color: var(--color-text-mute);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .diag-progress-label__back:hover {
+      background: var(--color-bg);
+      color: var(--color-text);
+    }
+
+    /* Question Area */
+    .diag-main {
+      flex: 1;
+      padding: 24px 16px;
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .diag-screen {
+      display: none;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .diag-screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .diag-question {
+      font-size: clamp(17px, 4vw, 22px);
+      font-weight: 700;
+      color: var(--color-main);
+      line-height: 1.5;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .diag-sub {
+      font-size: 13px;
+      color: var(--color-text-mute);
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .diag-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diag-choice {
+      background: var(--color-bg-white);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 64px;
+      text-align: left;
+      width: 100%;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    .diag-choice:hover {
+      border-color: var(--color-sub);
+      background: var(--color-stable-bg);
+      transform: translateX(4px);
+    }
+
+    .diag-choice:active {
+      transform: scale(0.98);
+    }
+
+    .diag-choice--income:hover  { border-color: var(--color-income); background: var(--color-income-bg); }
+    .diag-choice--stable:hover  { border-color: var(--color-stable); background: var(--color-stable-bg); }
+    .diag-choice--retain:hover  { border-color: var(--color-retain); background: var(--color-retain-bg); }
+
+    .diag-choice--selected.diag-choice--income { border-color: var(--color-income); background: var(--color-income-bg); }
+    .diag-choice--selected.diag-choice--stable { border-color: var(--color-stable); background: var(--color-stable-bg); }
+    .diag-choice--selected.diag-choice--retain { border-color: var(--color-retain); background: var(--color-retain-bg); }
+
+    .diag-choice__emoji {
+      font-size: 28px;
+      flex-shrink: 0;
+      width: 44px;
+      text-align: center;
+    }
+
+    .diag-choice__text {
+      flex: 1;
+    }
+
+    .diag-choice__main {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text);
+      display: block;
+    }
+
+    .diag-choice--income .diag-choice__main { color: #a06000; }
+    .diag-choice--stable .diag-choice__main { color: var(--color-stable); }
+    .diag-choice--retain .diag-choice__main { color: var(--color-retain); }
+
+    .diag-choice__sub {
+      font-size: 12px;
+      color: var(--color-text-mute);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Intro screen */
+    .diag-intro {
+      text-align: center;
+      padding: 32px 0;
+    }
+
+    .diag-intro__icon {
+      font-size: 56px;
+      margin-bottom: 16px;
+    }
+
+    .diag-intro__title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-main);
+      margin-bottom: 12px;
+    }
+
+    .diag-intro__text {
+      font-size: 14px;
+      color: var(--color-text-light);
+      line-height: 1.8;
+      margin-bottom: 28px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .diag-intro__points {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      background: var(--color-bg-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .diag-intro__point {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--color-text);
+    }
+
+    .diag-intro__point-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--color-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Result preview (loading state) */
+    .diag-loading {
+      text-align: center;
+      padding: 48px 0;
+    }
+
+    .diag-loading__spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--color-border);
+      border-top: 4px solid var(--color-main);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .diag-loading__title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-main);
+      margin-bottom: 8px;
+    }
+
+    .diag-loading__sub {
+      font-size: 13px;
+      color: var(--color-text-mute);
+    }
+
+    /* Weights display */
+    .weights-display {
+      background: var(--color-bg-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .weights-display__title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-mute);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .weights-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .weight-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .weight-row__label {
+      font-size: 13px;
+      font-weight: 600;
+      width: 80px;
+      flex-shrink: 0;
+    }
+
+    .weight-row__bar-wrap {
+      flex: 1;
+      height: 16px;
+      background: var(--color-border);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .weight-row__bar {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.6s ease;
+    }
+
+    .weight-row__pct {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      width: 36px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-logo">
+        <div class="site-logo__icon">🧭</div>
+        <span class="en">Career Compass</span>
+      </a>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.7);">3分で完了</div>
+    </div>
+  </header>
+
+  <div class="diag-wrapper">
+
+    <!-- Progress -->
+    <div class="diag-top">
+      <div class="diag-top__inner">
+        <div class="diag-progress-label">
+          <span class="diag-progress-label__qnum" id="progressLabel">診断スタート</span>
+          <button class="diag-progress-label__back" id="backBtn" onclick="goBack()" style="display: none;">← 前の質問</button>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-bar__fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="diag-main">
+
+      <!-- INTRO -->
+      <div class="diag-screen active" id="screen-intro">
+        <div class="diag-intro">
+          <div class="diag-intro__icon">🧭</div>
+          <div class="diag-intro__title">3分キャリアチェック</div>
+          <p class="diag-intro__text">
+            5つの質問に答えるだけで、あなたの価値観を分析。
+            年収・安定・定着の優先度から、最適な上場企業TOP20を紹介します。
+          </p>
+          <div class="diag-intro__points">
+            <div class="diag-intro__point">
+              <div class="diag-intro__point-icon">✅</div>
+              <span>完全無料・会員登録不要</span>
+            </div>
+            <div class="diag-intro__point">
+              <div class="diag-intro__point-icon">🔒</div>
+              <span>個人情報の入力なし</span>
+            </div>
+            <div class="diag-intro__point">
+              <div class="diag-intro__point-icon">📊</div>
+              <span>EDINET×厚労省の客観データで提案</span>
+            </div>
+          </div>
+          <button class="btn btn--accent btn--lg btn--full" onclick="startDiag()">
+            ⚡ 診断をはじめる
+          </button>
+        </div>
+      </div>
+
+      <!-- Q1 -->
+      <div class="diag-screen" id="screen-q1">
+        <h2 class="diag-question">仕事に求めるもので、<br>一番大切なことは？</h2>
+        <p class="diag-sub">Q1 / 5　直感で選んでください</p>
+        <div class="diag-choices">
+          <button class="diag-choice diag-choice--income" onclick="answer(1,'income')">
+            <span class="diag-choice__emoji">💰</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">高い収入を得ること</span>
+              <span class="diag-choice__sub">スキルに見合った報酬、年収アップを重視したい</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--stable" onclick="answer(1,'stable')">
+            <span class="diag-choice__emoji">🛡️</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">潰れない会社で安心すること</span>
+              <span class="diag-choice__sub">財務的に安定した企業で、長期的に安心したい</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--retain" onclick="answer(1,'retain')">
+            <span class="diag-choice__emoji">🌱</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">長く働き続けられること</span>
+              <span class="diag-choice__sub">ライフイベントを経ても無理なく働ける環境が大事</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="diag-screen" id="screen-q2">
+        <h2 class="diag-question">将来のキャリアイメージに<br>近いのはどれ？</h2>
+        <p class="diag-sub">Q2 / 5　直感で選んでください</p>
+        <div class="diag-choices">
+          <button class="diag-choice diag-choice--income" onclick="answer(2,'income')">
+            <span class="diag-choice__emoji">💰</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">キャリアアップ・昇給を重ねる</span>
+              <span class="diag-choice__sub">実力主義で評価され、収入を伸ばし続けたい</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--stable" onclick="answer(2,'stable')">
+            <span class="diag-choice__emoji">🛡️</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">同じ会社で着実にキャリアを積む</span>
+              <span class="diag-choice__sub">一つの会社でじっくり経験を積み、安定したい</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--retain" onclick="answer(2,'retain')">
+            <span class="diag-choice__emoji">🌱</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">ライフイベント後も同じ会社で働く</span>
+              <span class="diag-choice__sub">結婚・育児・介護を経ても働き続けられる環境で</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="diag-screen" id="screen-q3">
+        <h2 class="diag-question">会社選びで絶対に<br>外せない条件は？</h2>
+        <p class="diag-sub">Q3 / 5　直感で選んでください</p>
+        <div class="diag-choices">
+          <button class="diag-choice diag-choice--income" onclick="answer(3,'income')">
+            <span class="diag-choice__emoji">💰</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">給与水準が高いこと</span>
+              <span class="diag-choice__sub">業界平均を上回る収入は最低条件</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--stable" onclick="answer(3,'stable')">
+            <span class="diag-choice__emoji">🛡️</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">財務的に安定していること</span>
+              <span class="diag-choice__sub">倒産リスクが低く、経営が安定している企業を選ぶ</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--retain" onclick="answer(3,'retain')">
+            <span class="diag-choice__emoji">🌱</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">男女問わず長く働ける環境</span>
+              <span class="diag-choice__sub">育休取得・女性活躍・残業時間など働き方が重要</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="diag-screen" id="screen-q4">
+        <h2 class="diag-question">入社10年後の<br>自分のイメージに近いのは？</h2>
+        <p class="diag-sub">Q4 / 5　直感で選んでください</p>
+        <div class="diag-choices">
+          <button class="diag-choice diag-choice--income" onclick="answer(4,'income')">
+            <span class="diag-choice__emoji">💰</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">入社時より収入が大幅に増えている</span>
+              <span class="diag-choice__sub">成果を出して、年収1,000万円以上を目指したい</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--stable" onclick="answer(4,'stable')">
+            <span class="diag-choice__emoji">🛡️</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">同じ会社で中堅として活躍している</span>
+              <span class="diag-choice__sub">安心できる職場で専門性を高め、着実に働いていたい</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--retain" onclick="answer(4,'retain')">
+            <span class="diag-choice__emoji">🌱</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">仕事と私生活を両立できている</span>
+              <span class="diag-choice__sub">育児や趣味との両立など、人生全体の充実を大事にしたい</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="diag-screen" id="screen-q5">
+        <h2 class="diag-question">入社後、一番避けたい<br>状況はどれ？</h2>
+        <p class="diag-sub">Q5 / 5　最後の質問です</p>
+        <div class="diag-choices">
+          <button class="diag-choice diag-choice--income" onclick="answer(5,'income')">
+            <span class="diag-choice__emoji">💰</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">給料が低くて生活が苦しい</span>
+              <span class="diag-choice__sub">頑張っても収入が上がらない、コスパが悪い状況</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--stable" onclick="answer(5,'stable')">
+            <span class="diag-choice__emoji">🛡️</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">会社が倒産・大規模リストラに遭う</span>
+              <span class="diag-choice__sub">経営が不安定で、突然の解雇リスクがある状況</span>
+            </span>
+          </button>
+          <button class="diag-choice diag-choice--retain" onclick="answer(5,'retain')">
+            <span class="diag-choice__emoji">🌱</span>
+            <span class="diag-choice__text">
+              <span class="diag-choice__main">働き続けられない環境に追い込まれる</span>
+              <span class="diag-choice__sub">過重労働や制度の不整備で、辞めざるを得ない状況</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ANALYZING -->
+      <div class="diag-screen" id="screen-analyzing">
+        <div class="diag-loading">
+          <div class="diag-loading__spinner"></div>
+          <div class="diag-loading__title">あなたの診断結果を計算中...</div>
+          <div class="diag-loading__sub">約3,800社のデータとマッチング中です</div>
+          <div style="margin-top: 24px;" id="analyzingWeights"></div>
+        </div>
+      </div>
+
+    </div><!-- /.diag-main -->
+  </div><!-- /.diag-wrapper -->
+
+  <!-- Footer -->
+  <footer class="site-footer" style="padding: 16px;">
+    <p style="font-size: 12px;">© 2026 Career Compass — データ出典：EDINET・厚生労働省</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script>
+    // ===== DIAGNOSIS LOGIC =====
+    const TOTAL_Q = 5;
+    let currentScreen = 'intro';
+    let answers = [];
+
+    function updateProgress(q) {
+      const pct = (q / TOTAL_Q) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressLabel').textContent = `Q${q} / ${TOTAL_Q}`;
+      document.getElementById('backBtn').style.display = q > 1 ? 'flex' : 'none';
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll('.diag-screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      currentScreen = name;
+    }
+
+    function startDiag() {
+      answers = [];
+      showScreen('q1');
+      updateProgress(1);
+      document.getElementById('backBtn').style.display = 'none';
+      document.getElementById('progressLabel').textContent = 'Q1 / 5';
+    }
+
+    function answer(qNum, axis) {
+      answers[qNum - 1] = axis;
+
+      if (qNum < TOTAL_Q) {
+        showScreen('q' + (qNum + 1));
+        updateProgress(qNum + 1);
+      } else {
+        // All answered → show analyzing
+        showScreen('analyzing');
+        document.getElementById('progressFill').style.width = '100%';
+        document.getElementById('progressLabel').textContent = '分析中...';
+        document.getElementById('backBtn').style.display = 'none';
+
+        const weights = calcWeightsFromAnswers(answers);
+        const wHtml = `
+          <div class="weights-display">
+            <div class="weights-display__title">あなたの優先度バランス</div>
+            <div class="weights-bars">
+              <div class="weight-row">
+                <span class="weight-row__label" style="color: var(--color-income);">💰 年収</span>
+                <div class="weight-row__bar-wrap">
+                  <div class="weight-row__bar" style="width: ${weights.income}%; background: var(--color-income);"></div>
+                </div>
+                <span class="weight-row__pct en" style="color: var(--color-income);">${weights.income}%</span>
+              </div>
+              <div class="weight-row">
+                <span class="weight-row__label" style="color: var(--color-stable);">🛡️ 安定</span>
+                <div class="weight-row__bar-wrap">
+                  <div class="weight-row__bar" style="width: ${weights.stable}%; background: var(--color-stable);"></div>
+                </div>
+                <span class="weight-row__pct en" style="color: var(--color-stable);">${weights.stable}%</span>
+              </div>
+              <div class="weight-row">
+                <span class="weight-row__label" style="color: var(--color-retain);">🌱 定着</span>
+                <div class="weight-row__bar-wrap">
+                  <div class="weight-row__bar" style="width: ${weights.retain}%; background: var(--color-retain);"></div>
+                </div>
+                <span class="weight-row__pct en" style="color: var(--color-retain);">${weights.retain}%</span>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('analyzingWeights').innerHTML = wHtml;
+
+        // Save to sessionStorage
+        sessionStorage.setItem('cc_answers', JSON.stringify(answers));
+        sessionStorage.setItem('cc_weights', JSON.stringify(weights));
+
+        // Navigate to results after animation
+        setTimeout(() => {
+          window.location.href = 'results.html';
+        }, 2200);
+      }
+    }
+
+    function goBack() {
+      const qMatch = currentScreen.match(/^q(\d+)$/);
+      if (!qMatch) return;
+      const q = parseInt(qMatch[1]);
+      if (q > 1) {
+        answers.splice(q - 1, 1);
+        showScreen('q' + (q - 1));
+        updateProgress(q - 1);
+      } else {
+        showScreen('intro');
+        document.getElementById('progressFill').style.width = '0%';
+        document.getElementById('progressLabel').textContent = '診断スタート';
+        document.getElementById('backBtn').style.display = 'none';
+      }
+    }
+  </script>
+
+</body>
+</html>
